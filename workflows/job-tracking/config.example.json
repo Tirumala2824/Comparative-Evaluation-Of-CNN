@@ -1,0 +1,153 @@
+{
+  "$schema_version": "1.0.0",
+  "description": "Single configuration object for the six-hour managed job tracking workflow. Populate via n8n Cloud Variables/Environment or the Load Search Configuration node. Never commit real secrets, API keys, or OAuth tokens.",
+  "scheduleCron": "0 */6 * * *",
+  "lastWorkingDayMonthDay": "02-10",
+  "lastWorkingDayYear": 2026,
+  "recencyHours": 24,
+  "targetRoles": [
+    "AI Engineer",
+    "GenAI Engineer",
+    "Agentic AI Developer",
+    "Applied AI Engineer",
+    "ML / LLM Backend Engineer"
+  ],
+  "targetLocations": [
+    "Bengaluru",
+    "Hyderabad",
+    "Pune",
+    "Mumbai",
+    "Remote (India)"
+  ],
+  "seniorityLevels": [
+    "Mid-level",
+    "Senior",
+    "Lead"
+  ],
+  "requiredLanguages": [
+    "English"
+  ],
+  "googleSheets": {
+    "spreadsheetId": "REPLACE_WITH_GOOGLE_SPREADSHEET_ID",
+    "sheetName": "AI_GenAI_Job_Tracker_2026_Updated",
+    "requiredHeaders": [
+      "Date Found",
+      "Fit",
+      "Score",
+      "Company",
+      "Role Title",
+      "Location",
+      "Employment Type",
+      "Posted Date",
+      "Application Deadline",
+      "Canonical URL",
+      "Status",
+      "Drive JD File",
+      "Notes"
+    ]
+  },
+  "googleDrive": {
+    "folderId": "REPLACE_WITH_GOOGLE_DRIVE_FOLDER_ID"
+  },
+  "notification": {
+    "recipient": "REPLACE_WITH_REVIEW_NOTIFICATION_EMAIL",
+    "channel": "email"
+  },
+  "authorizedSources": {
+    "firecrawlSearchUrl": "https://api.firecrawl.dev/v1/search",
+    "firecrawlQueries": [
+      "(\"AI Engineer\" OR \"GenAI Engineer\" OR \"Agentic AI\") (\"LangGraph\" OR \"RAG\" OR \"multi-agent\") (\"Bengaluru\" OR \"Hyderabad\" OR \"Remote\")",
+      "(\"Applied AI\" OR \"LLM Engineer\") (\"FastAPI\" OR \"Python\" OR \"Azure OpenAI\") product company"
+    ],
+    "careerFeedEndpoints": [
+      {
+        "name": "Authorized Career Feed Example (Greenhouse/Lever JSON)",
+        "url": "https://boards-api.greenhouse.io/v1/boards/example/jobs?content=true",
+        "enabled": false
+      }
+    ]
+  },
+  "candidateProfile": {
+    "name": "Pitani Durga Prasad",
+    "corePillars": {
+      "enterpriseAI": {
+        "weight": 25,
+        "keywords": [
+          "enterprise ai",
+          "production ai",
+          "azure openai",
+          "llm evaluation",
+          "guardrails",
+          "generative ai",
+          "genai",
+          "llm",
+          "ai governance",
+          "enterprise knowledge"
+        ]
+      },
+      "multiAgentOrchestration": {
+        "weight": 30,
+        "keywords": [
+          "multi-agent",
+          "multi agent",
+          "agentic",
+          "langgraph",
+          "langchain",
+          "orchestration",
+          "tool calling",
+          "function calling",
+          "autonomous agent",
+          "agent workflow"
+        ]
+      },
+      "ragPipelines": {
+        "weight": 25,
+        "keywords": [
+          "rag",
+          "retrieval-augmented",
+          "retrieval augmented",
+          "vector database",
+          "vector db",
+          "embeddings",
+          "hybrid search",
+          "semantic search",
+          "llamaindex",
+          "chunking",
+          "reranking"
+        ]
+      },
+      "scalableBackendEngineering": {
+        "weight": 20,
+        "keywords": [
+          "fastapi",
+          "python",
+          "backend",
+          "microservices",
+          "docker",
+          "kubernetes",
+          "sql",
+          "postgresql",
+          "mongodb",
+          "rest api",
+          "distributed systems",
+          "cloud deployment",
+          "azure",
+          "aws"
+        ]
+      }
+    }
+  },
+  "platformLimits": {
+    "maxQueriesPerRun": 5,
+    "maxItemsPerRun": 50,
+    "maxDescriptionBytes": 32768,
+    "maxTotalPayloadBytes": 524288
+  },
+  "guardrails": {
+    "requireExplicitHumanApproval": true,
+    "allowAutomatedSubmission": false,
+    "allowAutomatedOutreach": false,
+    "allowCaptchaBypass": false,
+    "allowLinkedinPeopleScrape": false
+  }
+}
