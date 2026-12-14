@@ -1,0 +1,751 @@
+{
+  "name": "AI & GenAI 6-Hour Job Discovery and Tracker (Human Approval Gate)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "node-schedule-trigger",
+      "name": "Schedule Trigger (Every 6 Hours)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */6 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-load-config",
+      "name": "Load Search Configuration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        380,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const env = typeof $env !== 'undefined' ? $env : {};\nconst parseList = (val, fallback) => {\n  if (!val || typeof val !== 'string') return fallback;\n  return val.split(',').map((s) => s.trim()).filter(Boolean);\n};\nconst parseYear = (val) => {\n  if (val === undefined || val === null || val === '') return null;\n  const num = Number(val);\n  return Number.isNaN(num) ? val : num;\n};\n\nconst config = {\n  scheduleCron: '0 */6 * * *',\n  lastWorkingDayMonthDay: '02-10',\n  lastWorkingDayYear: parseYear(env.JOB_TRACKER_LAST_WORKING_DAY_YEAR),\n  recencyHours: Number(env.JOB_TRACKER_RECENCY_HOURS || 24),\n  targetRoles: parseList(env.JOB_TRACKER_TARGET_ROLES, [\n    'AI Engineer',\n    'GenAI Engineer',\n    'Agentic AI Developer',\n    'Applied AI Engineer',\n    'ML / LLM Backend Engineer',\n  ]),\n  targetLocations: parseList(env.JOB_TRACKER_TARGET_LOCATIONS, [\n    'Bengaluru',\n    'Hyderabad',\n    'Pune',\n    'Mumbai',\n    'Remote (India)',\n  ]),\n  seniorityLevels: parseList(env.JOB_TRACKER_SENIORITY_LEVELS, ['Mid-level', 'Senior', 'Lead']),\n  requiredLanguages: parseList(env.JOB_TRACKER_LANGUAGES, ['English']),\n  googleSheets: {\n    spreadsheetId: env.JOB_TRACKER_SPREADSHEET_ID || '',\n    sheetName: env.JOB_TRACKER_SHEET_NAME || 'AI_GenAI_Job_Tracker_2026_Updated',\n    requiredHeaders: [\n      'Date Found',\n      'Fit',\n      'Score',\n      'Company',\n      'Role Title',\n      'Location',\n      'Employment Type',\n      'Posted Date',\n      'Application Deadline',\n      'Canonical URL',\n      'Status',\n      'Drive JD File',\n      'Notes',\n    ],\n  },\n  googleDrive: {\n    folderId: env.JOB_TRACKER_DRIVE_FOLDER_ID || '',\n  },\n  notification: {\n    recipient: env.JOB_TRACKER_REVIEW_EMAIL || '',\n    channel: 'email',\n  },\n  authorizedSources: {\n    firecrawlSearchUrl: env.FIRECRAWL_SEARCH_URL || 'https://api.firecrawl.dev/v1/search',\n    firecrawlQueries: parseList(env.JOB_TRACKER_FIRECRAWL_QUERIES, [\n      '(\"AI Engineer\" OR \"GenAI Engineer\" OR \"Agentic AI\") (\"LangGraph\" OR \"RAG\" OR \"multi-agent\") (\"Bengaluru\" OR \"Hyderabad\" OR \"Remote\")',\n      '(\"Applied AI\" OR \"LLM Engineer\") (\"FastAPI\" OR \"Python\" OR \"Azure OpenAI\") product company',\n    ]),\n    careerFeedEndpoints: [],\n  },\n  candidateProfile: {\n    name: 'Pitani Durga Prasad',\n    corePillars: {\n      enterpriseAI: {\n        weight: 25,\n        keywords: ['enterprise ai', 'production ai', 'azure openai', 'llm evaluation', 'guardrails', 'generative ai', 'genai', 'llm', 'ai governance', 'enterprise knowledge'],\n      },\n      multiAgentOrchestration: {\n        weight: 30,\n        keywords: ['multi-agent', 'multi agent', 'agentic', 'langgraph', 'langchain', 'orchestration', 'tool calling', 'function calling', 'autonomous agent', 'agent workflow'],\n      },\n      ragPipelines: {\n        weight: 25,\n        keywords: ['rag', 'retrieval-augmented', 'retrieval augmented', 'vector database', 'vector db', 'embeddings', 'hybrid search', 'semantic search', 'llamaindex', 'chunking', 'reranking'],\n      },\n      scalableBackendEngineering: {\n        weight: 20,\n        keywords: ['fastapi', 'python', 'backend', 'microservices', 'docker', 'kubernetes', 'sql', 'postgresql', 'mongodb', 'rest api', 'distributed systems', 'cloud deployment', 'azure', 'aws'],\n      },\n    },\n  },\n  platformLimits: {\n    maxQueriesPerRun: Number(env.JOB_TRACKER_MAX_QUERIES || 5),\n    maxItemsPerRun: Number(env.JOB_TRACKER_MAX_ITEMS || 50),\n    maxDescriptionBytes: Number(env.JOB_TRACKER_MAX_DESC_BYTES || 32768),\n    maxTotalPayloadBytes: Number(env.JOB_TRACKER_MAX_PAYLOAD_BYTES || 524288),\n  },\n  guardrails: {\n    requireExplicitHumanApproval: true,\n    allowAutomatedSubmission: false,\n    allowAutomatedOutreach: false,\n    allowCaptchaBypass: false,\n    allowLinkedinPeopleScrape: false,\n  },\n};\n\nreturn [{ json: { config } }];"
+      }
+    },
+    {
+      "id": "node-validate-config",
+      "name": "Validate Configuration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const PLACEHOLDER_RE = /^REPLACE_WITH_/i;\nconst isPlaceholderOrEmpty = (value) => {\n  if (value === null || value === undefined) return true;\n  if (typeof value === 'string') {\n    const trimmed = value.trim();\n    return trimmed.length === 0 || PLACEHOLDER_RE.test(trimmed);\n  }\n  if (Array.isArray(value)) return value.length === 0;\n  return false;\n};\n\nconst input = $input.first()?.json || {};\nconst config = input.config || input;\nconst missingFields = [];\nconst errors = [];\n\nconst rawYear = config.lastWorkingDayYear;\nlet parsedYear = null;\nif (rawYear === null || rawYear === undefined || rawYear === '') {\n  missingFields.push('lastWorkingDayYear');\n  errors.push('Missing required February 10 last working day year (lastWorkingDayYear).');\n} else {\n  parsedYear = Number(rawYear);\n  if (!Number.isInteger(parsedYear) || parsedYear < 2024 || parsedYear > 2100) {\n    missingFields.push('lastWorkingDayYear');\n    errors.push('lastWorkingDayYear must be a valid 4-digit year (e.g., 2026) for the February 10 last working day.');\n  }\n}\n\nconst monthDay = config.lastWorkingDayMonthDay || '02-10';\nif (monthDay !== '02-10') {\n  errors.push(`lastWorkingDayMonthDay must be \"02-10\" (February 10), received \"${monthDay}\".`);\n}\n\nif (config.scheduleCron !== '0 */6 * * *') {\n  errors.push(`scheduleCron must be \"0 */6 * * *\" for six-hour cadence, received \"${config.scheduleCron || ''}\".`);\n}\n\nconst recencyHours = Number(config.recencyHours);\nif (!Number.isFinite(recencyHours) || recencyHours <= 0 || recencyHours > 336) {\n  missingFields.push('recencyHours');\n  errors.push('recencyHours must be a positive number (typically 24).');\n}\n\nif (isPlaceholderOrEmpty(config.targetRoles)) {\n  missingFields.push('targetRoles');\n  errors.push('targetRoles must contain at least one target AI/GenAI role.');\n}\nif (isPlaceholderOrEmpty(config.targetLocations)) {\n  missingFields.push('targetLocations');\n  errors.push('targetLocations must contain at least one target location.');\n}\nif (isPlaceholderOrEmpty(config.seniorityLevels)) {\n  missingFields.push('seniorityLevels');\n  errors.push('seniorityLevels must contain at least one seniority level.');\n}\n\nconst sheets = config.googleSheets || {};\nif (isPlaceholderOrEmpty(sheets.spreadsheetId)) {\n  missingFields.push('googleSheets.spreadsheetId');\n  errors.push('googleSheets.spreadsheetId is required.');\n}\nif (isPlaceholderOrEmpty(sheets.sheetName)) {\n  missingFields.push('googleSheets.sheetName');\n  errors.push('googleSheets.sheetName is required (expected AI_GenAI_Job_Tracker_2026_Updated).');\n}\n\nconst drive = config.googleDrive || {};\nif (isPlaceholderOrEmpty(drive.folderId)) {\n  missingFields.push('googleDrive.folderId');\n  errors.push('googleDrive.folderId is required for verbatim job description archiving.');\n}\n\nconst notification = config.notification || {};\nif (isPlaceholderOrEmpty(notification.recipient)) {\n  missingFields.push('notification.recipient');\n  errors.push('notification.recipient is required for the manual review notification.');\n}\n\nconst sources = config.authorizedSources || {};\nconst hasFirecrawl = !isPlaceholderOrEmpty(sources.firecrawlSearchUrl) && !isPlaceholderOrEmpty(sources.firecrawlQueries);\nconst enabledFeeds = Array.isArray(sources.careerFeedEndpoints)\n  ? sources.careerFeedEndpoints.filter((f) => f && f.enabled && !isPlaceholderOrEmpty(f.url))\n  : [];\nif (!hasFirecrawl && enabledFeeds.length === 0) {\n  missingFields.push('authorizedSources');\n  errors.push('At least one authorized source (Firecrawl queries or enabled career feed endpoint) must be configured.');\n}\n\nconst guardrails = config.guardrails || {};\nif (guardrails.allowAutomatedSubmission === true) errors.push('Guardrail violation: allowAutomatedSubmission must remain false.');\nif (guardrails.allowAutomatedOutreach === true) errors.push('Guardrail violation: allowAutomatedOutreach must remain false.');\nif (guardrails.allowCaptchaBypass === true) errors.push('Guardrail violation: allowCaptchaBypass must remain false.');\nif (guardrails.allowLinkedinPeopleScrape === true) errors.push('Guardrail violation: allowLinkedinPeopleScrape must remain false.');\nif (guardrails.requireExplicitHumanApproval === false) errors.push('Guardrail violation: requireExplicitHumanApproval must remain true.');\n\nconst valid = missingFields.length === 0 && errors.length === 0;\nreturn [{\n  json: {\n    valid,\n    missingFields,\n    errors,\n    lastWorkingDayDate: parsedYear ? `${parsedYear}-02-10` : null,\n    summaryMessage: valid\n      ? `Configuration valid. Last working day confirmed as ${parsedYear}-02-10.`\n      : `Workflow halted at validation. Missing/invalid fields (${missingFields.length}): ${missingFields.join(', ')}. Details: ${errors.join(' | ')}`,\n    config,\n  },\n}];"
+      }
+    },
+    {
+      "id": "node-if-config-valid",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        820,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-config-valid",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "node-halt-invalid-config",
+      "name": "Halt: Configuration Validation Report",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        520
+      ],
+      "parameters": {
+        "errorMessage": "={{ $json.summaryMessage }}"
+      }
+    },
+    {
+      "id": "node-read-sheets",
+      "name": "Read Existing Tracker Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1060,
+        120
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $json.config.googleSheets.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $json.config.googleSheets.sheetName }}",
+          "mode": "name"
+        },
+        "options": {
+          "returnAllMatches": true
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_OAUTH2_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "id": "node-prepare-queries",
+      "name": "Prepare Authorized Queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        320
+      ],
+      "parameters": {
+        "jsCode": "const DISALLOWED_URL_PATTERNS = [\n  /linkedin\\.com\\/search\\/results\\/people/i,\n  /linkedin\\.com\\/mynetwork/i,\n  /linkedin\\.com\\/messaging/i,\n];\n\nconst config = $input.first()?.json?.config || {};\nconst limits = config.platformLimits || {};\nconst maxQueries = Number(limits.maxQueriesPerRun) > 0 ? Number(limits.maxQueriesPerRun) : 5;\nconst recencyHours = Number(config.recencyHours) > 0 ? Number(config.recencyHours) : 24;\nconst sources = config.authorizedSources || {};\n\nconst requests = [];\nconst queries = Array.isArray(sources.firecrawlQueries) ? sources.firecrawlQueries : [];\nfor (const query of queries) {\n  if (requests.length >= maxQueries) break;\n  if (typeof query !== 'string' || !query.trim()) continue;\n  if (/linkedin\\.com\\/search\\/results\\/people/i.test(query)) continue;\n  requests.push({\n    json: {\n      sourceType: 'firecrawl',\n      endpoint: sources.firecrawlSearchUrl || 'https://api.firecrawl.dev/v1/search',\n      query: query.trim(),\n      tbs: recencyHours <= 24 ? 'qdr:d' : 'qdr:w',\n      limit: Math.min(10, Number(limits.maxItemsPerRun) || 50),\n      recencyHours,\n    },\n  });\n}\n\nconst feeds = Array.isArray(sources.careerFeedEndpoints) ? sources.careerFeedEndpoints : [];\nfor (const feed of feeds) {\n  if (!feed || !feed.enabled || !feed.url) continue;\n  if (DISALLOWED_URL_PATTERNS.some((p) => p.test(feed.url))) continue;\n  if (feed.bypassCaptcha || feed.password) continue;\n  requests.push({\n    json: {\n      sourceType: 'careerFeed',\n      name: feed.name || 'Authorized Career Feed',\n      url: feed.url,\n      recencyHours,\n    },\n  });\n}\n\nreturn requests;"
+      }
+    },
+    {
+      "id": "node-route-source-type",
+      "name": "Route Source Type",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-is-firecrawl",
+              "leftValue": "={{ $json.sourceType }}",
+              "rightValue": "firecrawl",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "node-fetch-firecrawl",
+      "name": "Fetch Firecrawl Search (Last 24h)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.endpoint }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $json.query, tbs: $json.tbs, limit: $json.limit, scrapeOptions: { formats: ['markdown'] } }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_FIRECRAWL_API_CREDENTIAL_ID",
+          "name": "Firecrawl API Header Auth"
+        }
+      }
+    },
+    {
+      "id": "node-fetch-career-feeds",
+      "name": "Fetch Authorized Career Feeds (Last 24h)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        420
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "node-merge-discovery",
+      "name": "Merge Discovery Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1760,
+        320
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "id": "node-merge-inputs",
+      "name": "Merge Discovery & Tracker State",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1980,
+        220
+      ],
+      "parameters": {
+        "mode": "chooseBranch",
+        "output": "input2"
+      }
+    },
+    {
+      "id": "node-sanitize-dedup",
+      "name": "Sanitize, Deduplicate & Consolidate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        220
+      ],
+      "parameters": {
+        "jsCode": "const TRACKING_QUERY_PARAMS = new Set([\n  'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',\n  'fbclid', 'gclid', 'mc_cid', 'mc_eid', 'ref', 'ref_src', 'referrer',\n  'trk', 'trkinfo', 'trackingid', 'gh_src', 'lever-source', 'source', 'src',\n]);\nconst CLOSED_PATTERNS = [\n  /\\bno longer accepting applications\\b/i,\n  /\\bthis job (?:has )?expired\\b/i,\n  /\\bposition (?:has been )?(?:filled|closed)\\b/i,\n  /\\bapplication(?:s)? (?:are |is )?closed\\b/i,\n  /\\brole (?:is )?(?:closed|filled)\\b/i,\n];\nconst INJECTION_PATTERNS = [\n  /ignore\\s+(?:all\\s+)?(?:previous|prior|above)\\s+instructions?/gi,\n  /disregard\\s+(?:all\\s+)?(?:previous|prior|above)\\s+(?:instructions?|prompts?|rules?)/gi,\n  /forget\\s+(?:all\\s+)?(?:previous|prior)\\s+(?:instructions?|context)/gi,\n  /you\\s+are\\s+now\\s+(?:a|an|in)\\s+[^\\n.]{0,120}/gi,\n  /act\\s+as\\s+(?:a|an)\\s+(?:system|admin|developer|unrestricted)[^\\n.]{0,120}/gi,\n  /(?:system|developer)\\s+prompt\\s*:[^\\n]{0,200}/gi,\n  /<\\s*\\/?\\s*(?:system|assistant|user|instruction|prompt)\\s*>/gi,\n  /\\[\\/?INST\\]/gi,\n  /###\\s*(?:system|instruction|override)\\s*:[^\\n]{0,200}/gi,\n  /(?:important|urgent)\\s*:\\s*(?:score|rate|rank|mark)\\s+this\\s+(?:role|job|posting)?\\s*(?:as\\s+)?(?:100|high|top)[^\\n]{0,120}/gi,\n];\nconst DISALLOWED_URL_PATTERNS = [\n  /linkedin\\.com\\/search\\/results\\/people/i,\n  /linkedin\\.com\\/mynetwork/i,\n  /linkedin\\.com\\/messaging/i,\n];\n\nconst normalizeCanonicalUrl = (rawUrl) => {\n  if (!rawUrl || typeof rawUrl !== 'string') return '';\n  let parsed;\n  try { parsed = new URL(rawUrl.trim()); } catch { return ''; }\n  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';\n  if (DISALLOWED_URL_PATTERNS.some((p) => p.test(parsed.href))) return '';\n  const hadFragment = Boolean(parsed.hash && parsed.hash.length > 1);\n  const cleanPath = parsed.pathname.replace(/\\/+$/, '') || '/';\n  const genericPaths = new Set(['/', '/jobs', '/careers', '/openings', '/positions']);\n  if (hadFragment && genericPaths.has(cleanPath.toLowerCase()) && !parsed.search) return '';\n  parsed.protocol = parsed.protocol.toLowerCase();\n  parsed.hostname = parsed.hostname.toLowerCase();\n  parsed.hash = '';\n  parsed.pathname = cleanPath;\n  const kept = [];\n  for (const [k, v] of parsed.searchParams.entries()) {\n    if (!TRACKING_QUERY_PARAMS.has(k.toLowerCase())) kept.push([k, v]);\n  }\n  kept.sort((a, b) => a[0].localeCompare(b[0]));\n  parsed.search = '';\n  for (const [k, v] of kept) parsed.searchParams.append(k, v);\n  return parsed.toString().replace(/\\/+$/, '');\n};\n\nconst stripPromptInjection = (text) => {\n  if (!text || typeof text !== 'string') return { sanitized: '', injectionDetected: false };\n  let cleaned = text\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<!--[\\s\\S]*?-->/g, ' ')\n    .replace(/[\\u200B-\\u200F\\uFEFF\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/g, '');\n  let hits = 0;\n  for (const pattern of INJECTION_PATTERNS) {\n    const m = cleaned.match(pattern);\n    if (m && m.length > 0) {\n      hits += m.length;\n      cleaned = cleaned.replace(pattern, ' [REDACTED_UNTRUSTED_DIRECTIVE] ');\n    }\n  }\n  cleaned = cleaned.replace(/[ \\t]{2,}/g, ' ').replace(/\\n{3,}/g, '\\n\\n').trim();\n  return { sanitized: cleaned, injectionDetected: hits > 0 };\n};\n\nconst normalizeCompanyRoleKey = (company, title) => {\n  const c = String(company || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\n  const t = String(title || '').toLowerCase()\n    .replace(/\\((?:remote|hybrid|onsite|india|bangalore|bengaluru|hyderabad|pune|mumbai|delhi|ncr|chennai)[^)]*\\)/gi, '')\n    .replace(/\\b(?:bengaluru|bangalore|hyderabad|pune|mumbai|chennai|gurgaon|gurugram|noida|delhi)\\b/gi, '')\n    .replace(/[^a-z0-9]+/g, ' ').trim();\n  return `${c}::${t}`;\n};\n\nconst validated = $('Validate Configuration').first()?.json || {};\nconst config = validated.config || {};\nconst limits = config.platformLimits || {};\nconst maxItems = Number(limits.maxItemsPerRun) > 0 ? Number(limits.maxItemsPerRun) : 50;\nconst maxDescBytes = Number(limits.maxDescriptionBytes) > 0 ? Number(limits.maxDescriptionBytes) : 32768;\nconst maxTotalBytes = Number(limits.maxTotalPayloadBytes) > 0 ? Number(limits.maxTotalPayloadBytes) : 524288;\nconst recencyHours = Number(config.recencyHours) > 0 ? Number(config.recencyHours) : 24;\nconst nowIso = new Date().toISOString();\n\nconst existingRows = $('Read Existing Tracker Rows').all().map((item) => item.json || {});\nconst existingUrls = new Set();\nconst existingKeys = new Set();\nfor (const row of existingRows) {\n  const url = normalizeCanonicalUrl(row['Canonical URL'] || row.canonicalUrl || row.url || row.URL || '');\n  if (url) existingUrls.add(url);\n  const company = row.Company || row.company || '';\n  const title = row['Role Title'] || row.Title || row.title || '';\n  if (company && title) existingKeys.add(normalizeCompanyRoleKey(company, title));\n}\n\nconst rawItems = $input.all().flatMap((item) => {\n  const payload = item.json || {};\n  if (Array.isArray(payload.data)) return payload.data;\n  if (Array.isArray(payload.jobs)) return payload.jobs;\n  return payload.url || payload.canonicalUrl ? [payload] : [];\n});\n\nconst consolidated = new Map();\nconst seenUrls = new Set();\nconst skipped = [];\nlet totalBytes = 0;\n\nfor (const item of rawItems) {\n  const combined = `${item.title || ''} ${item.description || item.markdown || ''}`;\n  if (item.closed || item.expired || CLOSED_PATTERNS.some((p) => p.test(combined))) {\n    skipped.push({ reason: 'closed_or_expired', title: item.title || '' });\n    continue;\n  }\n  const postedAt = item.postedDate || item.postedAt || '';\n  if (postedAt) {\n    const postedMs = Date.parse(postedAt);\n    if (!Number.isNaN(postedMs) && Date.now() - postedMs > recencyHours * 3600 * 1000) {\n      skipped.push({ reason: 'outside_recency_window', title: item.title || '' });\n      continue;\n    }\n  }\n  const canonicalUrl = normalizeCanonicalUrl(item.url || item.canonicalUrl || '');\n  if (!canonicalUrl) {\n    skipped.push({ reason: 'invalid_or_generic_url', title: item.title || '' });\n    continue;\n  }\n  const rawCompany = String(item.company || item.metadata?.company || '').trim();\n  const rawTitle = String(item.title || '').trim();\n  if (!rawCompany || !rawTitle) {\n    skipped.push({ reason: 'missing_company_or_title', url: canonicalUrl });\n    continue;\n  }\n  const key = normalizeCompanyRoleKey(rawCompany, rawTitle);\n  if (existingUrls.has(canonicalUrl) || existingKeys.has(key)) {\n    skipped.push({ reason: 'duplicate_in_tracker', company: rawCompany, title: rawTitle, url: canonicalUrl });\n    continue;\n  }\n  if (seenUrls.has(canonicalUrl)) {\n    skipped.push({ reason: 'duplicate_url_in_run', company: rawCompany, title: rawTitle, url: canonicalUrl });\n    continue;\n  }\n  const city = String(item.location || '').trim();\n  if (consolidated.has(key)) {\n    const entry = consolidated.get(key);\n    if (city && !entry.cities.some((c) => c.toLowerCase() === city.toLowerCase())) entry.cities.push(city);\n    if (!entry.alternateUrls.includes(canonicalUrl)) entry.alternateUrls.push(canonicalUrl);\n    seenUrls.add(canonicalUrl);\n    continue;\n  }\n  if (consolidated.size >= maxItems) {\n    skipped.push({ reason: 'platform_item_limit_reached', company: rawCompany, title: rawTitle });\n    continue;\n  }\n  let verbatimDescription = String(item.description || item.markdown || '');\n  if (Buffer.byteLength(verbatimDescription, 'utf8') > maxDescBytes) {\n    verbatimDescription = Buffer.from(verbatimDescription, 'utf8').subarray(0, maxDescBytes).toString('utf8');\n  }\n  const itemBytes = Buffer.byteLength(verbatimDescription, 'utf8') + 512;\n  if (totalBytes + itemBytes > maxTotalBytes) {\n    skipped.push({ reason: 'platform_payload_limit_reached', company: rawCompany, title: rawTitle });\n    continue;\n  }\n  totalBytes += itemBytes;\n\n  const sTitle = stripPromptInjection(rawTitle);\n  const sCompany = stripPromptInjection(rawCompany);\n  const sDesc = stripPromptInjection(verbatimDescription);\n\n  consolidated.set(key, {\n    company: sCompany.sanitized,\n    title: sTitle.sanitized,\n    canonicalUrl,\n    alternateUrls: [],\n    cities: city ? [city] : [],\n    employmentType: item.employmentType ? String(item.employmentType).trim() : '',\n    postedDate: postedAt,\n    applicationDeadline: item.applicationDeadline ? String(item.applicationDeadline).trim() : '',\n    sanitizedDescription: sDesc.sanitized,\n    verbatimDescription,\n    promptInjectionDetected: sTitle.injectionDetected || sCompany.injectionDetected || sDesc.injectionDetected,\n    discoveredAt: nowIso,\n  });\n  seenUrls.add(canonicalUrl);\n}\n\nconst uniquePostings = Array.from(consolidated.values()).map((entry) => ({\n  ...entry,\n  isMultiCity: entry.cities.length > 1,\n  location: entry.cities.length > 1 ? `${entry.cities.join(', ')} (${entry.cities.length} cities)` : (entry.cities[0] || ''),\n}));\n\nreturn [{\n  json: {\n    uniquePostings,\n    skipped,\n    stats: {\n      inputCount: rawItems.length,\n      uniqueCount: uniquePostings.length,\n      skippedCount: skipped.length,\n      totalPayloadBytes: totalBytes,\n    },\n  },\n}];"
+      }
+    },
+    {
+      "id": "node-score-roles",
+      "name": "Score Against Candidate Profile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2460,
+        220
+      ],
+      "parameters": {
+        "jsCode": "const validated = $('Validate Configuration').first()?.json || {};\nconst config = validated.config || {};\nconst pillars = (config.candidateProfile && config.candidateProfile.corePillars) || {};\nconst deduped = $input.first()?.json || {};\nconst postings = deduped.uniquePostings || [];\n\nconst scoredRoles = postings.map((posting) => {\n  const haystack = `${posting.title || ''} ${posting.sanitizedDescription || ''}`.toLowerCase();\n  const matchedPillars = [];\n  const matchedKeywords = [];\n  let score = 0;\n\n  for (const [pillarName, pillarDef] of Object.entries(pillars)) {\n    const keywords = Array.isArray(pillarDef.keywords) ? pillarDef.keywords : [];\n    const weight = Number(pillarDef.weight) || 25;\n    const hits = keywords.filter((kw) => haystack.includes(String(kw).toLowerCase()));\n    if (hits.length > 0) {\n      matchedPillars.push(pillarName);\n      matchedKeywords.push(...hits);\n      score += Math.round(weight * (hits.length >= 2 ? 1.0 : 0.65));\n    }\n  }\n\n  score = Math.min(100, Math.max(0, score));\n  let fit = 'Low';\n  if (score >= 65 && matchedPillars.length >= 3) fit = 'High';\n  else if (score >= 35 && matchedPillars.length >= 2) fit = 'Medium';\n\n  const highlights = [];\n  if (matchedPillars.length > 0) highlights.push(`Matched core pillars: ${matchedPillars.join(', ')}`);\n  if (matchedKeywords.length > 0) highlights.push(`Matched signals: ${Array.from(new Set(matchedKeywords)).slice(0, 6).join(', ')}`);\n  if (posting.isMultiCity) highlights.push(`Multi-city posting consolidated across ${posting.cities.length} cities (${posting.cities.join(', ')})`);\n  if (posting.promptInjectionDetected) highlights.push('WARNING: Untrusted prompt-like text was detected and stripped before scoring.');\n\n  const referralLinks = (fit === 'High' || fit === 'Medium') ? {\n    recruiters: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${posting.company} recruiter`)}&origin=GLOBAL_SEARCH_HEADER`,\n    peers: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${posting.company} AI Engineer`)}&origin=GLOBAL_SEARCH_HEADER`,\n  } : null;\n\n  return { ...posting, score, fit, matchedPillars, matchedKeywords: Array.from(new Set(matchedKeywords)), highlights, referralLinks };\n});\n\nreturn [{ json: { scoredRoles, stats: deduped.stats || {} } }];"
+      }
+    },
+    {
+      "id": "node-verify-headers",
+      "name": "Verify Sheet Headers & Map Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2700,
+        220
+      ],
+      "parameters": {
+        "jsCode": "const validated = $('Validate Configuration').first()?.json || {};\nconst config = validated.config || {};\nconst requiredHeaders = (config.googleSheets && config.googleSheets.requiredHeaders) || [];\nconst existingRows = $('Read Existing Tracker Rows').all().map((item) => item.json || {});\nconst existingHeaders = existingRows.length > 0 ? Object.keys(existingRows[0]) : requiredHeaders;\n\nconst existingSet = new Set(existingHeaders.map((h) => String(h).trim()).filter(Boolean));\nconst missingHeaders = requiredHeaders.filter((h) => !existingSet.has(h));\n\nconst scoredData = $input.first()?.json || {};\nconst scoredRoles = scoredData.scoredRoles || [];\n\nif (missingHeaders.length > 0) {\n  return [{\n    json: {\n      headersValid: false,\n      hasNewRows: false,\n      error: `Google Sheet header mismatch. Missing required columns: ${missingHeaders.join(', ')}. Halting append to preserve existing schema.`,\n      mappedRows: [],\n      driveArchives: [],\n      scoredRoles,\n      stats: scoredData.stats || {},\n    },\n  }];\n}\n\nconst mappedRows = [];\nconst driveArchives = [];\n\nfor (const role of scoredRoles) {\n  const safeSlug = `${role.company}_${role.title}`.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80);\n  const datePart = String(role.discoveredAt || new Date().toISOString()).slice(0, 10);\n  const fileName = `${datePart}_${safeSlug}_verbatim_jd.txt`;\n  const content = [\n    '=== UNTRUSTED THIRD-PARTY JOB DESCRIPTION ARCHIVE (VERBATIM) ===',\n    `Company: ${role.company}`,\n    `Role Title: ${role.title}`,\n    `Location: ${role.location}`,\n    `Canonical URL: ${role.canonicalUrl}`,\n    `Posted Date: ${role.postedDate || 'Not stated'}`,\n    `Application Deadline: ${role.applicationDeadline || 'Not stated'}`,\n    `Employment Type: ${role.employmentType || 'Not stated'}`,\n    `Fit Assessment: ${role.fit} (${role.score}/100)`,\n    `Archived At: ${role.discoveredAt}`,\n    `Prompt Injection Flag: ${role.promptInjectionDetected ? 'DETECTED_AND_STRIPPED_FOR_SCORING' : 'None detected'}`,\n    '=== BEGIN VERBATIM JOB DESCRIPTION ===',\n    role.verbatimDescription || '',\n    '=== END VERBATIM JOB DESCRIPTION ===',\n  ].join('\\n');\n\n  driveArchives.push({ fileName, content, company: role.company, title: role.title, canonicalUrl: role.canonicalUrl });\n\n  const notesParts = [...(role.highlights || [])];\n  if (role.referralLinks) notesParts.push(`Manual LinkedIn Recruiter Search: ${role.referralLinks.recruiters}`);\n\n  const fieldValues = {\n    'Date Found': datePart,\n    Fit: role.fit,\n    Score: role.score,\n    Company: role.company,\n    'Role Title': role.title,\n    Location: role.location,\n    'Employment Type': role.employmentType || '',\n    'Posted Date': role.postedDate || '',\n    'Application Deadline': role.applicationDeadline || '',\n    'Canonical URL': role.canonicalUrl,\n    Status: 'New - Pending Human Review',\n    'Drive JD File': fileName,\n    Notes: notesParts.join(' | '),\n  };\n\n  const row = {};\n  for (const header of existingHeaders) {\n    row[header] = Object.prototype.hasOwnProperty.call(fieldValues, header) ? fieldValues[header] : '';\n  }\n  mappedRows.push(row);\n}\n\nreturn [{\n  json: {\n    headersValid: true,\n    hasNewRows: mappedRows.length > 0,\n    error: null,\n    mappedRows,\n    driveArchives,\n    scoredRoles,\n    stats: scoredData.stats || {},\n  },\n}];"
+      }
+    },
+    {
+      "id": "node-if-new-rows",
+      "name": "Headers Valid & New Roles?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2940,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-headers-valid",
+              "leftValue": "={{ $json.headersValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-has-new-rows",
+              "leftValue": "={{ $json.hasNewRows }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "node-split-sheet-rows",
+      "name": "Expand Rows for Sheet Append",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3180,
+        120
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first()?.json?.mappedRows || [];\nreturn rows.map((row) => ({ json: row }));"
+      }
+    },
+    {
+      "id": "node-append-sheets",
+      "name": "Append Rows to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3420,
+        120
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Validate Configuration').first().json.config.googleSheets.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Validate Configuration').first().json.config.googleSheets.sheetName }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_OAUTH2_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "id": "node-split-drive-files",
+      "name": "Expand Verbatim JDs for Drive",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3180,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const archives = $input.first()?.json?.driveArchives || [];\nreturn archives.map((doc) => ({ json: doc }));"
+      }
+    },
+    {
+      "id": "node-archive-drive",
+      "name": "Archive Verbatim JD to Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3420,
+        300
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "createFromText",
+        "name": "={{ $json.fileName }}",
+        "content": "={{ $json.content }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Validate Configuration').first().json.config.googleDrive.folderId }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_DRIVE_OAUTH2_CREDENTIAL_ID",
+          "name": "Google Drive OAuth2"
+        }
+      }
+    },
+    {
+      "id": "node-merge-writes",
+      "name": "Wait for Sheet & Drive Writes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3660,
+        220
+      ],
+      "parameters": {
+        "mode": "chooseBranch",
+        "output": "input1"
+      }
+    },
+    {
+      "id": "node-build-review-summary",
+      "name": "Build Ranked Review Summary (Approval Gate)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3900,
+        220
+      ],
+      "parameters": {
+        "jsCode": "const validated = $('Validate Configuration').first()?.json || {};\nconst config = validated.config || {};\nconst mapped = $('Verify Sheet Headers & Map Rows').first()?.json || {};\nconst scoredRoles = mapped.scoredRoles || [];\nconst stats = mapped.stats || {};\n\nconst fitOrder = { High: 0, Medium: 1, Low: 2 };\nconst ranked = [...scoredRoles].sort((a, b) => {\n  const diff = (fitOrder[a.fit] ?? 3) - (fitOrder[b.fit] ?? 3);\n  return diff !== 0 ? diff : (b.score || 0) - (a.score || 0);\n});\n\nconst rowsMd = ranked.map((r, idx) =>\n  `| ${idx + 1} | ${r.fit} (${r.score}) | ${r.title} | ${r.company} | ${r.location || 'Not stated'} | ${r.postedDate || 'Not stated'} | ${r.applicationDeadline || ''} | ${r.canonicalUrl} |`\n);\nconst highMatches = ranked.filter((r) => r.fit === 'High');\nconst highlightsMd = highMatches.map((r) => {\n  const bullets = (r.highlights || []).slice(0, 3).map((b) => `  - ${b}`).join('\\n');\n  return `- **${r.title} @ ${r.company}** (${r.score}/100)\\n${bullets}`;\n});\n\nconst markdown = [\n  '# Six-Hour AI/GenAI Job Tracker Review Summary',\n  '',\n  `- **Sheet:** \\`${(config.googleSheets && config.googleSheets.sheetName) || 'AI_GenAI_Job_Tracker_2026_Updated'}\\``,\n  `- **Confirmed Last Working Day:** ${validated.lastWorkingDayDate || 'Unconfirmed'}`,\n  `- **New Unique Roles Appended & Archived:** ${ranked.length}`,\n  `- **Skipped (Duplicates / Closed / Out-of-Window):** ${stats.skippedCount || 0}`,\n  ...(mapped.error ? [`- **Schema Guard Warning:** ${mapped.error}`] : []),\n  '',\n  '## Ranked Matches (High First)',\n  '',\n  '| # | Fit | Title | Company | Location | Posted | Deadline | URL |',\n  '|---|---|---|---|---|---|---|---|',\n  ...(rowsMd.length > 0 ? rowsMd : ['| - | - | No new qualified roles found in this 6-hour sweep | - | - | - | - | - |']),\n  '',\n  ...(highlightsMd.length > 0 ? ['## High-Match Highlights', '', ...highlightsMd, ''] : []),\n  '---',\n  '**HUMAN_APPROVAL_REQUIRED:** This workflow stops here. No application was submitted, no outreach message was sent, and no resume was overwritten. Reply or run `job-application-assistant` for any role you explicitly approve.',\n].join('\\n');\n\nreturn [{\n  json: {\n    approvalGate: 'HUMAN_APPROVAL_REQUIRED',\n    automatedActionsExecuted: false,\n    recipient: (config.notification && config.notification.recipient) || '',\n    subject: `[Job Tracker] ${ranked.length} new AI/GenAI role(s) ready for manual review (${highMatches.length} High fit)`,\n    markdown,\n  },\n}];"
+      }
+    },
+    {
+      "id": "node-send-review-notification",
+      "name": "Send Review Notification (Manual Approval Stop)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4140,
+        220
+      ],
+      "parameters": {
+        "fromEmail": "REPLACE_WITH_VERIFIED_SENDER_EMAIL",
+        "toEmail": "={{ $json.recipient }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.markdown }}",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "REPLACE_WITH_SMTP_CREDENTIAL_ID",
+          "name": "Review Notification SMTP"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (Every 6 Hours)": {
+      "main": [
+        [
+          {
+            "node": "Load Search Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Search Configuration": {
+      "main": [
+        [
+          {
+            "node": "Validate Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Configuration": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Read Existing Tracker Rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Authorized Queries",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Halt: Configuration Validation Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Existing Tracker Rows": {
+      "main": [
+        [
+          {
+            "node": "Merge Discovery & Tracker State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Authorized Queries": {
+      "main": [
+        [
+          {
+            "node": "Route Source Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Source Type": {
+      "main": [
+        [
+          {
+            "node": "Fetch Firecrawl Search (Last 24h)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Authorized Career Feeds (Last 24h)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Firecrawl Search (Last 24h)": {
+      "main": [
+        [
+          {
+            "node": "Merge Discovery Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Authorized Career Feeds (Last 24h)": {
+      "main": [
+        [
+          {
+            "node": "Merge Discovery Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Discovery Sources": {
+      "main": [
+        [
+          {
+            "node": "Merge Discovery & Tracker State",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Discovery & Tracker State": {
+      "main": [
+        [
+          {
+            "node": "Sanitize, Deduplicate & Consolidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitize, Deduplicate & Consolidate": {
+      "main": [
+        [
+          {
+            "node": "Score Against Candidate Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Against Candidate Profile": {
+      "main": [
+        [
+          {
+            "node": "Verify Sheet Headers & Map Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Sheet Headers & Map Rows": {
+      "main": [
+        [
+          {
+            "node": "Headers Valid & New Roles?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Headers Valid & New Roles?": {
+      "main": [
+        [
+          {
+            "node": "Expand Rows for Sheet Append",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Expand Verbatim JDs for Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Ranked Review Summary (Approval Gate)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Rows for Sheet Append": {
+      "main": [
+        [
+          {
+            "node": "Append Rows to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Verbatim JDs for Drive": {
+      "main": [
+        [
+          {
+            "node": "Archive Verbatim JD to Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Rows to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Wait for Sheet & Drive Writes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive Verbatim JD to Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Wait for Sheet & Drive Writes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait for Sheet & Drive Writes": {
+      "main": [
+        [
+          {
+            "node": "Build Ranked Review Summary (Approval Gate)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Ranked Review Summary (Approval Gate)": {
+      "main": [
+        [
+          {
+            "node": "Send Review Notification (Manual Approval Stop)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "job-tracking"
+    },
+    {
+      "name": "human-approval-gate"
+    }
+  ],
+  "meta": {
+    "templateVersion": "1.0.0",
+    "platform": "n8n-cloud",
+    "containsSecrets": false
+  }
+}

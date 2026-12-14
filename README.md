@@ -60,7 +60,8 @@ Comparing Algorithm/
   Deplolyment_Using_Streamlit.py     Click-through Streamlit walkthrough
   CNN_metrics.csv, ANN_metrics.csv   Committed per-epoch training history
 docs/architecture.md                 Scope, research boundary and design notes
-tests/                               Artifact and repository-hygiene smoke tests
+workflows/job-tracking/              Exported n8n Cloud six-hour job-tracking workflow blueprint & docs
+tests/                               Artifact, workflow, and repository-hygiene tests
 ```
 
 ## Getting started
