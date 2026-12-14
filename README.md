@@ -44,7 +44,9 @@ Reading these honestly:
   held roughly 73 training and 9 validation images. One validation image is worth
   11 accuracy points, which is why the validation curve jumps.
 - No accuracy values are committed for the Random Forest, Decision Tree, Logistic
-  Regression or SVM sweeps. `Algorithm_accuracy.py` prints them to stdout only.
+  Regression or SVM sweeps. Running `python "Comparing Algorithm/Algorithm_accuracy.py"`
+  prints them to stdout and persists them to `Comparing Algorithm/classical_metrics.json`
+  for reuse by `Comparing Algorithm/Output_Visualization.py`.
 
 ## Repository layout
 
@@ -89,7 +91,8 @@ variable and falls back to `images/` in the current directory:
 export BOTTLE_DATASET_DIR=/path/to/images
 python 7thSemProject.py
 python "Comparing Algorithm/Cnn_Algorithm.py"    # writes *_metrics.csv to the cwd
-python "Comparing Algorithm/Algorithm_accuracy.py"
+python "Comparing Algorithm/Algorithm_accuracy.py"  # writes Comparing Algorithm/classical_metrics.json
+python "Comparing Algorithm/Output_Visualization.py"  # plots CNN_metrics.csv against classical_metrics.json
 ```
 
 Streamlit walkthrough, using the committed metrics CSVs:
@@ -108,9 +111,11 @@ pytest tests/
 
 - **Small dataset, single split.** No cross-validation and no held-out test set, so
   the reported accuracy is a validation estimate on nine images.
-- **`Algorithm_accuracy.py` runs on import.** The scikit-learn sweep executes at module
-  level, so importing it also trains the baselines. The Streamlit dashboard imports it
-  defensively and still loads when the dataset is absent.
+- **Classical metrics are generated locally, not committed.** `Algorithm_accuracy.py`
+  runs its scikit-learn sweep only when invoked explicitly (`python "Comparing Algorithm/Algorithm_accuracy.py"`),
+  writing `Comparing Algorithm/classical_metrics.json`. Run it once before running
+  `Comparing Algorithm/Output_Visualization.py`; the Streamlit dashboard loads only
+  the committed CSVs and never triggers classical training.
 - **No experiment tracking.** Hyperparameters live in the scripts and results are
   printed to stdout rather than recorded per run.
 - **Research scope only.** A production system would need versioned datasets, label
