@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "profile_url": "https://www.linkedin.com/in/tirumala569",
+  "approval_status": "pending_user_approval",
+  "requires_explicit_user_approval": true,
+  "max_headline_length": 220,
+  "minimum_core_skill_coverage": 8,
+  "core_portfolio_skills": [
+    "Python",
+    "FastAPI",
+    "LangGraph",
+    "LangChain",
+    "Agentic AI",
+    "RAG",
+    "Azure OpenAI",
+    "Machine Learning",
+    "SQL",
+    "Docker"
+  ],
+  "required_added_skills": [
+    "LangGraph",
+    "FastAPI",
+    "Azure OpenAI",
+    "Docker"
+  ],
+  "proposed_headline": "AI Engineer & Agentic AI Developer | Python, FastAPI, LangGraph, LangChain, RAG, Azure OpenAI, Machine Learning, SQL & Docker | Enterprise GenAI Systems",
+  "rationale": "Closes the recruiter keyword gap identified in the portfolio audit (previously 4/10 skills matched) by incorporating LangGraph, FastAPI, Azure OpenAI, and Docker alongside core AI/ML competencies while remaining concise and well within LinkedIn's 220-character headline limit.",
+  "approval_instructions": "Review the proposed headline and verify all listed technologies match your current experience. No external LinkedIn profile update is performed automatically; apply manually only after explicit user approval."
+}

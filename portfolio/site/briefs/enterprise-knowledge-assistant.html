@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enterprise Knowledge Assistant — Sanitized Architecture Brief — Pitani Durga Prasad</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="../index.html">Pitani Durga Prasad · Proof Manifest</a>
+      <nav class="nav-links" aria-label="Brief navigation">
+        <a href="../index.html">Back to Recruiter Landing Page</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <article class="brief-article">
+      <h1>Enterprise Knowledge Assistant — Sanitized Architecture Brief</h1>
+<blockquote><strong>Classification:</strong> Sanitized Enterprise Architecture Brief (No Public Repository)<br><strong>Confidentiality Notice:</strong> This document describes high-level system architecture and engineering patterns only. No proprietary client data, confidential enterprise documents, internal endpoints, or private credentials are included.</blockquote>
+<h2>1. Problem Statement</h2>
+<p>Enterprise engineering and operations teams routinely work across fragmented knowledge sources—runbooks, architecture specifications, policy manuals, and structured SQL records. Keyword search alone misses semantic intent, while ungrounded LLM prompts introduce hallucination risk and lack auditability.</p>
+<p>The Enterprise Knowledge Assistant was designed to provide citation-grounded answers and structured workflow assistance while respecting enterprise access boundaries and audit requirements.</p>
+<h2>2. High-Level Architecture</h2>
+<pre><code>User Query (Authenticated Session)
+    |
+    v
+[FastAPI Gateway &amp; Policy Guardrails]
+    |  - Request validation, rate limiting, PII/secret redaction
+    v
+[LangGraph Stateful Orchestrator]
+    |-- Intent &amp; Routing Node
+    |-- Hybrid Retrieval Node (LangChain + Vector Index + Structured SQL)
+    |-- Grounded Synthesis Node (Azure OpenAI with mandatory inline citations)
+    |-- Verification / Abstention Node (Checks evidence coverage before response)
+    v
+[Structured Response + Source Citations + Audit Trace]</code></pre>
+<h2>3. Core Engineering Components</h2>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Technologies &amp; Patterns</th><th>Responsibility</th></tr></thead><tbody><tr><td>API &amp; Orchestration</td><td>Python, FastAPI, LangGraph, LangChain</td><td>Async API endpoints, deterministic state transitions, tool routing, retry/fallback handling</td></tr><tr><td>LLM &amp; Retrieval</td><td>Azure OpenAI, RAG, Hybrid Search, SQL</td><td>Embedding generation, semantic + metadata-filtered retrieval, citation-bound synthesis</td></tr><tr><td>Safety &amp; Governance</td><td>Input/output guardrails, role-scoped retrieval</td><td>Prevents cross-tenant leakage, enforces abstention when evidence is insufficient</td></tr><tr><td>Packaging &amp; Delivery</td><td>Docker, environment-driven configuration</td><td>Reproducible container builds with zero hardcoded secrets</td></tr></tbody></table></div>
+<h2>4. Guardrails &amp; Evaluation Approach</h2>
+<ul><li><strong>Citation Grounding:</strong> Every factual claim is bound to retrieved document chunks; queries without supporting evidence return an explicit abstention rather than speculative output.</li><li><strong>Data Isolation:</strong> Retrieval filters execute before prompt assembly so unauthorized records never enter model context.</li><li><strong>Offline Evaluation:</strong> Retrieval recall, citation faithfulness, and latency percentiles are tracked on synthetic benchmark suites prior to release.</li></ul>
+<h2>5. Verification Status</h2>
+<ul><li><strong>Public Source Code:</strong> Not available (proprietary enterprise work; intentionally omitted from public GitHub).</li><li><strong>Portfolio Representation:</strong> Presented strictly as a sanitized architecture brief until a standalone public reference implementation exists.</li></ul>
+    </article>
+  </main>
+</body>
+</html>
