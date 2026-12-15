@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contract Risk Analyzer — Sanitized Scoring Policy Summary — Pitani Durga Prasad</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="../index.html">Pitani Durga Prasad · Proof Manifest</a>
+      <nav class="nav-links" aria-label="Brief navigation">
+        <a href="../index.html">Back to Recruiter Landing Page</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <article class="brief-article">
+      <h1>Contract Risk Analyzer — Sanitized Scoring Policy Summary</h1>
+<blockquote><strong>Repository Status:</strong> Private Engineering Snapshot (<code>Tirumala2824/contract-risk-analyzer</code>, <code>README.md:L8</code>)<br><strong>Disclaimer:</strong> This summary is derived from <code>docs/scoring-policy-summary.md</code> in the private snapshot repository for recruiter architecture review. The system does not provide legal advice and is not a production certification.</blockquote>
+<h2>1. Snapshot Artifacts</h2>
+<ul><li><strong>Policy Summary Source:</strong> <code>docs/scoring-policy-summary.md</code> (in private snapshot <code>Tirumala2824/contract-risk-analyzer</code>)</li><li><strong>Sanitized Walkthrough Video:</strong> <code>docs/assets/contract-risk-analyzer-demo.mp4</code> (in private snapshot <code>Tirumala2824/contract-risk-analyzer</code>; available during technical review or via authorized repository access)</li><li><strong>Confidentiality Boundary:</strong> Confidential contract samples are excluded from the repository; runtime uploads are ignored by Git, and environment templates contain only blank placeholders.</li></ul>
+<h2>2. Six Independent Risk Domains</h2>
+<p>Each uploaded contract (PDF, DOCX, or XLSX) is evaluated independently across six categories on a <strong>0–100</strong> risk scale (higher values indicate greater risk):</p>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Category</th></tr></thead><tbody><tr><td>A</td><td>Legal</td></tr><tr><td>B</td><td>Compliance</td></tr><tr><td>C</td><td>Financial</td></tr><tr><td>D</td><td>Operational</td></tr><tr><td>E</td><td>Security</td></tr><tr><td>F</td><td>Fraud</td></tr></tbody></table></div>
+<h2>3. Four-Judge Consensus Model</h2>
+<p>Each category calculates deterministic sub-risks and combines four independent judges:</p>
+<div class="table-wrap"><table><thead><tr><th>Judge</th><th>Weight</th><th>Role</th></tr></thead><tbody><tr><td>Rule</td><td><code>0.30</code></td><td>Deterministic rule-based assessment</td></tr><tr><td>Template</td><td><code>0.30</code></td><td>Comparison against a reference standard/template</td></tr><tr><td>Bayesian</td><td><code>0.25</code></td><td>Probabilistic / Bayesian assessment</td></tr><tr><td>LLM</td><td><code>0.15</code></td><td>Azure OpenAI / language-model assessment</td></tr></tbody></table></div>
+<pre><code>Final Score = 0.30 x Rule + 0.30 x Template + 0.25 x Bayesian + 0.15 x LLM</code></pre>
+<p>Confidence is derived from the spread between the highest and lowest judge scores; high inter-judge disagreement reduces confidence and triggers human escalation.</p>
+<h2>4. Risk Bands &amp; Contract Rollup</h2>
+<div class="table-wrap"><table><thead><tr><th>Score Band</th><th>Risk Level</th><th>Operational Routing</th></tr></thead><tbody><tr><td><code>0-20</code></td><td>Low</td><td>Limited identified risk; eligible for auto-approval with audit logging</td></tr><tr><td><code>21-40</code></td><td>Medium</td><td>Manageable risk requiring normal controls</td></tr><tr><td><code>41-60</code></td><td>High</td><td>Senior legal review routing (<code>PENDING REVIEW</code>)</td></tr><tr><td><code>61-80</code></td><td>Very High</td><td>Escalation and human review expected</td></tr><tr><td><code>81-100</code></td><td>Critical</td><td>Mandatory human review (<code>BLOCKED</code>)</td></tr></tbody></table></div>
+<p>Overall contract state rolls up conservatively:</p>
+<ul><li>Any mandatory-review category produces <code>BLOCKED</code>.</li><li>Otherwise, any senior-review category produces <code>PENDING REVIEW</code>.</li><li>Otherwise, the contract is <code>AUTO-APPROVED</code> while retaining full audit records (sub-risk inputs, all four judge scores, final scores, confidence values, actions, timestamps, and model versions) in MongoDB.</li></ul>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0.0",
+  "generated_for": "Recruiter Technical Proof & Portfolio Verification",
+  "candidate": {
+    "name": "Pitani Durga Prasad",
+    "title": "AI Engineer, Agentic AI Developer, and Data Scientist",
+    "positioning": "Building intelligent systems that transform complex business problems into scalable, practical AI solutions.",
+    "github_profile": "https://github.com/Tirumala2824",
+    "linkedin_profile": "https://www.linkedin.com/in/tirumala569"
+  },
+  "verified_repositories": [
+    {
+      "id": "credx",
+      "name": "CredX",
+      "tagline": "Early-warning intelligence for credit portfolios",
+      "repository": "Tirumala2824/CredX",
+      "repository_url": "https://github.com/Tirumala2824/CredX",
+      "visibility": "public",
+      "status_badge": "Public · Experimental",
+      "status_disclosure": "Experimental / development-stage software. CredX is not a banking core, credit bureau, loan-origination system, or production-ready decision engine. Outputs are analytical signals that require human review (CredX/README.md:L9).",
+      "problem": "Lenders and credit-risk teams need explainable early-warning signals to detect deteriorating customer repayment or financial behavior across portfolios rather than relying on opaque static credit scores.",
+      "architecture": "Decoupled Astro 4 + TypeScript frontend backed by a versioned FastAPI API (/api/v1), SQLAlchemy + SQLite + Alembic persistence, JWT authentication with refresh-token rotation, rule-based plus scikit-learn/XGBoost scoring with score-source metadata, optional OpenAI-compatible LLM explanations, and Docker + GitHub Actions deployment tooling.",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "Astro 4",
+        "TypeScript",
+        "XGBoost",
+        "scikit-learn",
+        "SQLAlchemy",
+        "SQLite",
+        "Alembic",
+        "Docker",
+        "GitHub Actions"
+      ],
+      "evidence_links": [
+        {
+          "label": "GitHub Repository",
+          "url": "https://github.com/Tirumala2824/CredX",
+          "kind": "repository",
+          "access": "public"
+        },
+        {
+          "label": "README & Architecture",
+          "url": "https://github.com/Tirumala2824/CredX/blob/HEAD/README.md",
+          "kind": "documentation",
+          "access": "public"
+        },
+        {
+          "label": "API Contract Reference",
+          "url": "https://github.com/Tirumala2824/CredX/blob/HEAD/backend/docs/API.md",
+          "kind": "documentation",
+          "access": "public"
+        },
+        {
+          "label": "OpenAPI Schema",
+          "url": "https://github.com/Tirumala2824/CredX/blob/HEAD/backend/docs/openapi.json",
+          "kind": "artifact",
+          "access": "public"
+        }
+      ]
+    },
+    {
+      "id": "contract-risk-analyzer",
+      "name": "Contract Risk Analyzer",
+      "tagline": "Explainable, confidence-aware multi-agent contract risk analysis",
+      "repository": "Tirumala2824/contract-risk-analyzer",
+      "repository_url": "https://github.com/Tirumala2824/contract-risk-analyzer",
+      "visibility": "private",
+      "status_badge": "Private Snapshot",
+      "status_disclosure": "Private repository snapshot prepared for continued engineering and integration. It does not provide legal advice and is not a production certification (contract-risk-analyzer/README.md:L8,L16).",
+      "problem": "Enterprise contract review workflows require structured, auditable risk evaluation across independent legal, compliance, financial, operational, security, and fraud domains with clear human escalation triggers.",
+      "architecture": "FastAPI backend with browser review UI, document ingestion (PDF/DOCX/XLSX), six independent category agents, a four-judge consensus engine (0.30 Rule + 0.30 Template + 0.25 Bayesian + 0.15 LLM), confidence-aware rollup (BLOCKED, PENDING REVIEW, AUTO-APPROVED), Azure OpenAI + LlamaIndex integration, and MongoDB audit persistence.",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "MongoDB",
+        "Azure OpenAI",
+        "LlamaIndex",
+        "Multi-Agent Systems",
+        "HTML/CSS/JS"
+      ],
+      "sanitized_assets": {
+        "walkthrough_video_path": "docs/assets/contract-risk-analyzer-demo.mp4",
+        "policy_summary_path": "docs/scoring-policy-summary.md",
+        "local_policy_brief_path": "briefs/contract-risk-analyzer-policy-summary.html"
+      },
+      "evidence_links": [
+        {
+          "label": "Sanitized Policy Summary (Readable Brief)",
+          "url": "briefs/contract-risk-analyzer-policy-summary.html",
+          "kind": "local_brief",
+          "access": "public"
+        },
+        {
+          "label": "Walkthrough Video (docs/assets/contract-risk-analyzer-demo.mp4)",
+          "url": "https://github.com/Tirumala2824/contract-risk-analyzer/blob/HEAD/docs/assets/contract-risk-analyzer-demo.mp4",
+          "kind": "demo_video",
+          "access": "private_snapshot"
+        },
+        {
+          "label": "Policy Summary Source (docs/scoring-policy-summary.md)",
+          "url": "https://github.com/Tirumala2824/contract-risk-analyzer/blob/HEAD/docs/scoring-policy-summary.md",
+          "kind": "documentation",
+          "access": "private_snapshot"
+        },
+        {
+          "label": "Private Snapshot Repository",
+          "url": "https://github.com/Tirumala2824/contract-risk-analyzer",
+          "kind": "repository",
+          "access": "private_snapshot"
+        }
+      ]
+    },
+    {
+      "id": "cross-sell-prediction",
+      "name": "Cross-Sell Prediction",
+      "tagline": "Reproducible machine-learning classification baselines with CI data contracts",
+      "repository": "Tirumala2824/Cross-sell-prediction",
+      "repository_url": "https://github.com/Tirumala2824/Cross-sell-prediction",
+      "visibility": "public",
+      "status_badge": "Public · Research / ML Experiment",
+      "status_disclosure": "Public experiment in the transition from script-based analysis to reproducible model evaluation. It is not a production decisioning service (Cross-sell-prediction/README.md:L11).",
+      "problem": "Comparing classical customer cross-sell classification baselines transparently requires separating data contracts, preprocessing, training, and ROC/AUC evaluation under automated test protection.",
+      "architecture": "Structured train/test CSV pipeline feeding logistic-regression and SVM classification baselines, ROC/AUC and classification metric evaluation, engineering standards documentation, and pytest CI protecting repository structure and data contracts.",
+      "stack": [
+        "Python",
+        "Machine Learning",
+        "scikit-learn",
+        "Logistic Regression",
+        "SVM",
+        "ROC/AUC",
+        "pytest",
+        "GitHub Actions CI"
+      ],
+      "evidence_links": [
+        {
+          "label": "GitHub Repository",
+          "url": "https://github.com/Tirumala2824/Cross-sell-prediction",
+          "kind": "repository",
+          "access": "public"
+        },
+        {
+          "label": "README & Evaluation Scope",
+          "url": "https://github.com/Tirumala2824/Cross-sell-prediction/blob/HEAD/README.md",
+          "kind": "documentation",
+          "access": "public"
+        },
+        {
+          "label": "Pytest CI Workflow",
+          "url": "https://github.com/Tirumala2824/Cross-sell-prediction/blob/HEAD/.github/workflows/ci.yml",
+          "kind": "ci",
+          "access": "public"
+        }
+      ]
+    }
+  ],
+  "sanitized_case_studies": [
+    {
+      "id": "enterprise-knowledge-assistant",
+      "name": "Enterprise Knowledge Assistant",
+      "tagline": "Confidential enterprise RAG and multi-agent orchestration architecture brief",
+      "has_public_repo": false,
+      "repository_url": null,
+      "status_badge": "Sanitized Case Study · No Public Repo",
+      "status_disclosure": "Enterprise architecture brief sanitized for external recruiter review. No public source repository exists; proprietary client data, internal documents, and credentials are intentionally withheld.",
+      "problem": "Enterprise teams spend hours searching fragmented technical documentation, runbooks, and structured records without grounded citations or role-aware access boundaries.",
+      "architecture": "FastAPI service layer orchestrating LangGraph stateful multi-agent workflows and LangChain retrieval pipelines over hybrid vector + SQL knowledge indices, backed by Azure OpenAI with citation grounding, guardrails, and containerized Docker deployment.",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "LangGraph",
+        "LangChain",
+        "Agentic AI",
+        "RAG",
+        "Azure OpenAI",
+        "SQL",
+        "Docker"
+      ],
+      "brief_markdown_path": "portfolio/briefs/enterprise-knowledge-assistant.md",
+      "brief_html_path": "briefs/enterprise-knowledge-assistant.html",
+      "evidence_links": [
+        {
+          "label": "Read Sanitized Architecture Brief",
+          "url": "briefs/enterprise-knowledge-assistant.html",
+          "kind": "local_brief",
+          "access": "public"
+        }
+      ]
+    }
+  ],
+  "excluded_repositories": [
+    {
+      "repository": "Tirumala2824/Comparative-Evaluation-Of-CNN",
+      "repository_url": "https://github.com/Tirumala2824/Comparative-Evaluation-Of-CNN",
+      "reason": "Offline academic bottle-defect CNN research study (README.md:L8-L9); intentionally excluded from primary featured enterprise AI proof slots."
+    },
+    {
+      "repository": "Tirumala2824/align-paypal",
+      "repository_url": "https://github.com/Tirumala2824/align-paypal",
+      "reason": "Documentation and setup scaffold for PayPal AI Hackathon (README.md:L8); intentionally excluded from primary featured proof slots."
+    }
+  ]
+}
